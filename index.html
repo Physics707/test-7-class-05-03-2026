@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Тест: Механическая работа. Мощность</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #050a0f;
+    --surface: #0a1520;
+    --surface2: #0f1e2e;
+    --border: #1a3a5c;
+    --neon-cyan: #00f5ff;
+    --neon-blue: #0080ff;
+    --neon-green: #00ff88;
+    --neon-red: #ff3366;
+    --neon-yellow: #ffcc00;
+    --text: #c8e6ff;
+    --text-dim: #5a8ab0;
+    --glow-cyan: 0 0 8px #00f5ff, 0 0 20px #00f5ff44, 0 0 40px #00f5ff22;
+    --glow-blue: 0 0 8px #0080ff, 0 0 20px #0080ff44;
+    --glow-green: 0 0 8px #00ff88, 0 0 25px #00ff8866, 0 0 50px #00ff8833;
+    --glow-red: 0 0 8px #ff3366, 0 0 20px #ff336644;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    box-shadow: var(--glow-cyan);
+    transition: transform 0.1s ease, width 0.2s, height 0.2s, background 0.2s;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 32px; height: 32px;
+    border: 1px solid var(--neon-cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    opacity: 0.5;
+    transition: transform 0.18s ease, width 0.2s, height 0.2s, opacity 0.2s;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanline */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 40px;
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,128,255,0.1), inset 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 20px; right: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    box-shadow: 0 0 10px var(--neon-cyan);
+  }
+
+  /* Header */
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    line-height: 1.2;
+    margin-bottom: 30px;
+  }
+
+  h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(14px, 2.5vw, 20px);
+    color: var(--neon-blue);
+    text-shadow: var(--glow-blue);
+    margin-bottom: 20px;
+  }
+
+  /* Disclaimer */
+  .disclaimer-box {
+    background: rgba(255,51,102,0.06);
+    border: 1px solid rgba(255,51,102,0.3);
+    border-radius: 3px;
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+  .disclaimer-box h3 {
+    font-family: 'Orbitron', monospace;
+    color: var(--neon-red);
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    text-shadow: var(--glow-red);
+  }
+  .disclaimer-box p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #aac;
+    margin-bottom: 8px;
+  }
+  .disclaimer-box p:last-child { margin-bottom: 0; }
+  .warn { color: var(--neon-red); font-weight: 600; }
+
+  /* Form fields */
+  .field-group { margin-bottom: 22px; }
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 15px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    -webkit-appearance: none;
+    caret-color: var(--neon-cyan);
+  }
+
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 0 1px var(--neon-cyan), 0 0 15px rgba(0,245,255,0.15);
+  }
+
+  select option { background: #0a1520; }
+
+  /* Inline selects row */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: none;
+    transition: all 0.25s;
+    width: 100%;
+  }
+
+  .btn.active {
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+    box-shadow: var(--glow-green);
+    background: rgba(0,255,136,0.05);
+    text-shadow: 0 0 8px var(--neon-green);
+  }
+
+  .btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Checkbox agree */
+  .agree-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+    cursor: none;
+  }
+  .agree-wrap input[type="checkbox"] { display: none; }
+  .check-box {
+    width: 20px; height: 20px;
+    min-width: 20px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    cursor: none;
+    margin-top: 2px;
+  }
+  .check-box.checked {
+    border-color: var(--neon-cyan);
+    background: rgba(0,245,255,0.1);
+    box-shadow: 0 0 8px rgba(0,245,255,0.3);
+  }
+  .check-box.checked::after {
+    content: '✓';
+    color: var(--neon-cyan);
+    font-size: 12px;
+    text-shadow: var(--glow-cyan);
+  }
+  .agree-wrap span { font-size: 13px; line-height: 1.7; color: #8ab; }
+
+  /* Timer */
+  .timer-bar-wrap {
+    margin-bottom: 24px;
+  }
+  .timer-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .timer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 22px;
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    transition: color 0.3s, text-shadow 0.3s;
+  }
+  .timer-text.warn {
+    color: var(--neon-red);
+    text-shadow: var(--glow-red);
+  }
+  .q-counter {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+  .timer-track {
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 8px var(--neon-cyan);
+    transition: width 1s linear, background 0.3s;
+  }
+  .timer-fill.warn { background: var(--neon-red); box-shadow: 0 0 8px var(--neon-red); }
+
+  /* Question */
+  .question-text {
+    font-size: clamp(14px, 2.2vw, 16px);
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 24px;
+    padding: 16px;
+    background: rgba(0,128,255,0.04);
+    border-left: 2px solid var(--neon-blue);
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: none;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .option:hover { border-color: rgba(0,245,255,0.3); }
+
+  .option.selected {
+    border-color: var(--neon-cyan);
+    background: rgba(0,245,255,0.06);
+    box-shadow: 0 0 12px rgba(0,245,255,0.15), inset 0 0 10px rgba(0,245,255,0.03);
+  }
+
+  .opt-letter {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    width: 26px; height: 26px;
+    min-width: 26px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .option.selected .opt-letter {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    box-shadow: 0 0 8px rgba(0,245,255,0.3);
+  }
+
+  .opt-text { font-size: 14px; line-height: 1.5; }
+  .option.selected .opt-text { color: var(--neon-cyan); text-shadow: 0 0 6px rgba(0,245,255,0.4); }
+
+  /* Number input for calc questions */
+  .calc-input-wrap { margin-bottom: 24px; }
+  .calc-input-wrap label { margin-bottom: 10px; }
+
+  input.calc-input {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 20px;
+    text-align: center;
+    letter-spacing: 4px;
+    padding: 16px;
+    width: 100%;
+  }
+
+  /* Progress dots */
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .dot {
+    width: 28px; height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    transition: all 0.3s;
+  }
+  .dot.answered { background: var(--neon-cyan); box-shadow: 0 0 6px var(--neon-cyan); }
+  .dot.current { background: var(--neon-blue); box-shadow: 0 0 8px var(--neon-blue); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.5} }
+
+  /* Section divider */
+  .section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--neon-blue);
+    border: 1px solid rgba(0,128,255,0.3);
+    border-radius: 2px;
+    padding: 4px 10px;
+    margin-bottom: 16px;
+    text-shadow: var(--glow-blue);
+  }
+
+  /* Results */
+  .result-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .score-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--neon-cyan);
+    box-shadow: var(--glow-cyan), inset 0 0 20px rgba(0,245,255,0.1);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .score-big {
+    font-family: 'Orbitron', monospace;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--neon-cyan);
+    text-shadow: var(--glow-cyan);
+    line-height: 1;
+  }
+  .score-max {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+  }
+  .result-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .result-table td:first-child {
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    width: 40%;
+  }
+  .result-table td:last-child { color: var(--text); font-weight: 600; }
+
+  .anticheat-msg {
+    background: rgba(255,51,102,0.08);
+    border: 1px solid rgba(255,51,102,0.4);
+    border-radius: 3px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--neon-red);
+    text-shadow: var(--glow-red);
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .sent-ok {
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--neon-green);
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px var(--neon-green);
+    margin-top: 16px;
+  }
+  .sending { color: var(--text-dim); }
+
+  /* Separator line */
+  .sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 24px 0;
+  }
+
+  /* Animations */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation: fadeIn 0.35s ease forwards; }
+
+  @keyframes glitch {
+    0%,100%{transform:translate(0)}
+    20%{transform:translate(-2px,1px)}
+    40%{transform:translate(2px,-1px)}
+    60%{transform:translate(-1px,2px)}
+    80%{transform:translate(1px,-1px)}
+  }
+
+  /* Anticheat overlay */
+  #anticheat-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(5,10,15,0.97);
+    z-index: 8000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 40px;
+  }
+  #anticheat-overlay.show { display: flex; }
+  #anticheat-overlay h2 {
+    font-family: 'Orbitron', monospace;
+    color: var(--neon-red);
+    text-shadow: var(--glow-red);
+    font-size: clamp(18px, 4vw, 32px);
+    margin-bottom: 16px;
+    animation: glitch 0.3s infinite;
+  }
+  #anticheat-overlay p {
+    color: #7a9;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 24px 18px; }
+    .row-2 { grid-template-columns: 1fr; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Anticheat overlay -->
+<div id="anticheat-overlay">
+  <h2>⚠ НАРУШЕНИЕ</h2>
+  <p>Переход с вкладки обнаружен.<br/>Тест завершён принудительно.</p>
+</div>
+
+<!-- SCREEN 1: Disclaimer + Registration -->
+<div class="screen" id="screen-reg">
+  <div class="card fade-in">
+    <div class="logo">Физика · 7 класс</div>
+    <h1>МЕХАНИЧЕСКАЯ РАБОТА<br/>И МОЩНОСТЬ</h1>
+
+    <div class="disclaimer-box">
+      <h3>⚠ ДИСКЛЕЙМЕР</h3>
+      <p>Данный тест является <span class="warn">контрольной проверкой знаний</span>. Перед началом внимательно ознакомьтесь с правилами.</p>
+      <p>• На каждый вопрос отводится <span class="warn">90 секунд</span>. По истечении времени ответ фиксируется автоматически.</p>
+      <p>• Тест состоит из <span class="warn">10 вопросов</span>: 6 теоретических и 4 расчётных.</p>
+      <p>• <span class="warn">Переход на другую вкладку или сворачивание окна</span> немедленно завершает тест — засчитывается попытка.</p>
+      <p>• Кнопка «Назад» отсутствует. Каждый ответ фиксируется окончательно.</p>
+      <p>• Результаты автоматически отправляются учителю.</p>
+    </div>
+
+    <div class="field-group">
+      <label>Фамилия Имя</label>
+      <input type="text" id="inp-name" placeholder=" " autocomplete="off" spellcheck="false"/>
+    </div>
+
+    <div class="row-2">
+      <div class="field-group">
+        <label>Класс</label>
+        <select id="inp-class">
+          <option value="">— выбрать —</option>
+          <option value="7К">7К</option>
+          <option value="7О">7О</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Вариант</label>
+        <select id="inp-variant">
+          <option value="">— выбрать —</option>
+          <option value="1">Вариант 1</option>
+          <option value="2">Вариант 2</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="agree-wrap" id="agree-wrap">
+      <input type="checkbox" id="agree-cb"/>
+      <div class="check-box" id="check-visual"></div>
+      <span>Я ознакомился с правилами, согласен с условиями проведения теста и подтверждаю, что выполняю работу самостоятельно.</span>
+    </div>
+
+    <button class="btn" id="btn-start">НАЧАТЬ ТЕСТ →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: Question -->
+<div class="screen" id="screen-q" style="display:none">
+  <div class="card fade-in" id="q-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="logo" id="q-class-label">—</div>
+      <div class="q-counter" id="q-type-label">ТЕОРИЯ</div>
+    </div>
+
+    <div class="progress-dots" id="progress-dots"></div>
+
+    <div class="timer-bar-wrap">
+      <div class="timer-label">
+        <div class="timer-text" id="timer-display">1:30</div>
+        <div class="q-counter" id="q-num-label">ВОПРОС 1 / 10</div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+    </div>
+
+    <div class="section-badge" id="section-badge">◈ ТЕОРЕТИЧЕСКИЙ БЛОК</div>
+    <div class="question-text" id="q-text"></div>
+
+    <!-- Theory options -->
+    <div class="options" id="options-block"></div>
+
+    <!-- Calc input -->
+    <div class="calc-input-wrap" id="calc-block" style="display:none">
+      <label>ЧИСЛОВОЙ ОТВЕТ (целое число)</label>
+      <input type="number" class="calc-input" id="calc-input" placeholder="0" step="1"/>
+    </div>
+
+    <button class="btn" id="btn-next">СЛЕДУЮЩИЙ ВОПРОС →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: Results -->
+<div class="screen" id="screen-result" style="display:none">
+  <div class="card fade-in">
+    <div class="result-header">
+      <div class="logo">Результаты тестирования</div>
+      <h1>ТЕСТ ЗАВЕРШЁН</h1>
+      <div class="score-ring">
+        <div class="score-big" id="res-score">—</div>
+        <div class="score-max">из 10</div>
+      </div>
+    </div>
+
+    <div id="anticheat-result-msg" style="display:none" class="anticheat-msg">
+      ⚠ ТЕСТ ЗАВЕРШЁН ДОСРОЧНО — ЗАФИКСИРОВАН ВЫХОД С ВКЛАДКИ
+    </div>
+
+    <table class="result-table">
+      <tr><td>Фамилия Имя</td><td id="res-name">—</td></tr>
+      <tr><td>Класс</td><td id="res-class">—</td></tr>
+      <tr><td>Вариант</td><td id="res-variant">—</td></tr>
+      <tr><td>Баллов набрано</td><td id="res-pts">—</td></tr>
+      <tr><td>Попытка</td><td id="res-attempt">—</td></tr>
+      <tr><td>Дата и время</td><td id="res-dt">—</td></tr>
+    </table>
+
+    <div class="sep"></div>
+    <div class="sent-ok sending" id="send-status">⟳ Отправка результатов...</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// GOOGLE APPS SCRIPT WEB APP URL
+// Замените на URL вашего развёрнутого Apps Script
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGoRv9oKVNTsZDHl1TmtS_S_Vxbmy4Nwh1_TbjpH2I0fKLvpg9oEuTjYP0Y6FQpFzq/exec';
+// ═══════════════════════════════════════════════
+
+// ── Cursor ──────────────────────────────────────
+const cur = document.getElementById('cursor');
+const curRing = document.getElementById('cursor-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  cur.style.left = mx + 'px';
+  cur.style.top  = my + 'px';
+  rx += (mx - rx) * 0.18;
+  ry += (my - ry) * 0.18;
+  curRing.style.left = rx + 'px';
+  curRing.style.top  = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+// ── Questions Data ───────────────────────────────
+const QUESTIONS = {
+  1: [ // Variant 1
+    // Theory x6
+    {
+      type: 'theory',
+      text: 'Что такое механическая работа в физике?',
+      options: [
+        'Произведение силы на время её действия',
+        'Произведение силы на перемещение тела в направлении действия силы',
+        'Произведение массы тела на его скорость',
+        'Отношение пройденного пути ко времени'
+      ],
+      answer: 1
+    },
+    {
+      type: 'theory',
+      text: 'В каких единицах измеряется механическая работа в системе СИ?',
+      options: ['Ватт (Вт)', 'Ньютон (Н)', 'Джоуль (Дж)', 'Паскаль (Па)'],
+      answer: 2
+    },
+    {
+      type: 'theory',
+      text: 'Что показывает мощность?',
+      options: [
+        'Полное количество работы за всё время',
+        'Скорость выполнения работы (работа за единицу времени)',
+        'Силу, с которой действуют на тело',
+        'Расстояние, пройденное телом'
+      ],
+      answer: 1
+    },
+    {
+      type: 'theory',
+      text: 'Выберите правильную формулу для расчёта мощности через силу и скорость:',
+      options: ['N = F / v', 'N = F · v', 'N = m · g · h', 'N = A / F'],
+      answer: 1
+    },
+    {
+      type: 'theory',
+      text: 'Когда механическая работа равна нулю?',
+      options: [
+        'Когда тело движется с большой скоростью',
+        'Когда сила направлена перпендикулярно перемещению',
+        'Когда масса тела очень мала',
+        'Когда на тело действует несколько сил одновременно'
+      ],
+      answer: 1
+    },
+    {
+      type: 'theory',
+      text: 'Один ватт — это:',
+      options: [
+        '1 Дж · с',
+        '1 Дж / с',
+        '1 Н · м²',
+        '1 кг · м/с'
+      ],
+      answer: 1
+    },
+    // Calc x4
+    {
+      type: 'calc',
+      text: 'Подъёмный кран поднимает груз массой 500 кг на высоту 12 м за 60 секунд. Чему равна мощность крана? Ответ дайте в ваттах (Вт), g = 10 м/с².',
+      answer: 1000
+    },
+    {
+      type: 'calc',
+      text: 'Сила 40 Н перемещает тело на расстояние 25 м в направлении действия силы. Чему равна совершённая работа? Ответ дайте в джоулях (Дж).',
+      answer: 1000
+    },
+    {
+      type: 'calc',
+      text: 'Механизм работает с мощностью 500 Вт в течение 20 секунд. Какую работу он совершил? Ответ дайте в джоулях (Дж).',
+      answer: 10000
+    },
+    {
+      type: 'calc',
+      text: 'Автомобиль движется со скоростью 20 м/с, а двигатель развивает тягу 3000 Н. Какова мощность двигателя? Ответ дайте в ваттах (Вт).',
+      answer: 60000
+    }
+  ],
+  2: [ // Variant 2
+    {
+      type: 'theory',
+      text: 'Какая из формул правильно выражает механическую работу?',
+      options: ['A = m · g', 'A = F · s', 'A = N · v', 'A = m · v²'],
+      answer: 1
+    },
+    {
+      type: 'theory',
+      text: 'В каких единицах измеряется мощность в системе СИ?',
+      options: ['Джоуль (Дж)', 'Ньютон (Н)', 'Ватт (Вт)', 'Ом (Ом)'],
+      answer: 2
+    },
+    {
+      type: 'theory',
+      text: 'При каком условии сила совершает положительную работу?',
+      options: [
+        'Угол между силой и перемещением больше 90°',
+        'Угол между силой и перемещением равен 90°',
+        'Угол между силой и перемещением меньше 90°',
+        'Тело находится в состоянии покоя'
+      ],
+      answer: 2
+    },
+    {
+      type: 'theory',
+      text: 'Какая формула связывает работу с мощностью и временем?',
+      options: ['A = N / t', 'A = N · t', 'A = N + t', 'A = N²· t'],
+      answer: 1
+    },
+    {
+      type: 'theory',
+      text: 'Как изменится работа, если силу увеличить в 3 раза, а перемещение уменьшить в 3 раза?',
+      options: [
+        'Увеличится в 9 раз',
+        'Уменьшится в 9 раз',
+        'Не изменится',
+        'Увеличится в 6 раз'
+      ],
+      answer: 2
+    },
+    {
+      type: 'theory',
+      text: 'Что из перечисленного является единицей работы?',
+      options: ['Н · м/с', 'Н/м', 'Н · м', 'кг · м/с²'],
+      answer: 2
+    },
+    // Calc x4
+    {
+      type: 'calc',
+      text: 'Рабочий поднимает ящик массой 30 кг на высоту 2 м за 10 секунд. Какова его мощность? Ответ дайте в ваттах (Вт), g = 10 м/с².',
+      answer: 60
+    },
+    {
+      type: 'calc',
+      text: 'Сила 150 Н действует на тело, перемещая его на 8 м в направлении силы. Чему равна работа? Ответ дайте в джоулях (Дж).',
+      answer: 1200
+    },
+    {
+      type: 'calc',
+      text: 'Электромотор мощностью 2000 Вт работал 30 секунд. Какую работу совершил мотор? Ответ дайте в джоулях (Дж).',
+      answer: 60000
+    },
+    {
+      type: 'calc',
+      text: 'Велосипедист едет со скоростью 5 м/с, прикладывая силу тяги 80 Н. Какова развиваемая мощность? Ответ дайте в ваттах (Вт).',
+      answer: 400
+    }
+  ]
+};
+
+// ── State ─────────────────────────────────────────
+const state = {
+  name: '', cls: '', variant: 0,
+  qIndex: 0, answers: [], score: 0,
+  timerInterval: null, timeLeft: 90,
+  anticheat: false, finished: false,
+  attempt: 1
+};
+
+// ── Anticheat ─────────────────────────────────────
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !state.finished && state.variant !== 0) {
+    triggerAnticheat();
+  }
+});
+window.addEventListener('blur', () => {
+  if (!state.finished && state.variant !== 0) {
+    triggerAnticheat();
+  }
+});
+
+function triggerAnticheat() {
+  if (state.finished) return;
+  state.anticheat = true;
+  clearInterval(state.timerInterval);
+  document.getElementById('anticheat-overlay').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('anticheat-overlay').classList.remove('show');
+    finishTest();
+  }, 2200);
+}
+
+// ── Registration ──────────────────────────────────
+let agreed = false;
+
+document.getElementById('agree-wrap').addEventListener('click', () => {
+  agreed = !agreed;
+  const vis = document.getElementById('check-visual');
+  vis.classList.toggle('checked', agreed);
+  updateStartBtn();
+});
+
+['inp-name','inp-class','inp-variant'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateStartBtn);
+  document.getElementById(id).addEventListener('change', updateStartBtn);
+});
+
+function updateStartBtn() {
+  const name = document.getElementById('inp-name').value.trim();
+  const cls  = document.getElementById('inp-class').value;
+  const vrnt = document.getElementById('inp-variant').value;
+  const ok   = name.length >= 3 && cls && vrnt && agreed;
+  const btn  = document.getElementById('btn-start');
+  btn.classList.toggle('active', ok);
+  btn.disabled = !ok;
+}
+updateStartBtn();
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  state.name    = document.getElementById('inp-name').value.trim();
+  state.cls     = document.getElementById('inp-class').value;
+  state.variant = parseInt(document.getElementById('inp-variant').value);
+  startTest();
+});
+
+// ── Test Logic ────────────────────────────────────
+function startTest() {
+  document.getElementById('screen-reg').style.display = 'none';
+  document.getElementById('screen-q').style.display   = 'flex';
+  document.getElementById('q-class-label').textContent = `${state.cls} · ВАРИАНТ ${state.variant}`;
+  buildDots();
+  loadQuestion();
+}
+
+function buildDots() {
+  const wrap = document.getElementById('progress-dots');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' current' : '');
+    d.id = `dot-${i}`;
+    wrap.appendChild(d);
+  }
+}
+
+function updateDots() {
+  for (let i = 0; i < 10; i++) {
+    const d = document.getElementById(`dot-${i}`);
+    d.className = 'dot';
+    if (i < state.qIndex) d.classList.add('answered');
+    else if (i === state.qIndex) d.classList.add('current');
+  }
+}
+
+function loadQuestion() {
+  const qs = QUESTIONS[state.variant];
+  const q  = qs[state.qIndex];
+
+  updateDots();
+
+  const isCalc = q.type === 'calc';
+  const total = qs.length; // 10
+
+  document.getElementById('q-num-label').textContent = `ВОПРОС ${state.qIndex + 1} / ${total}`;
+  document.getElementById('q-type-label').textContent = isCalc ? 'РАСЧЁТ' : 'ТЕОРИЯ';
+  document.getElementById('section-badge').textContent =
+    isCalc ? '◈ РАСЧЁТНЫЙ БЛОК' : '◈ ТЕОРЕТИЧЕСКИЙ БЛОК';
+
+  document.getElementById('q-text').textContent = q.text;
+
+  // Show/hide blocks
+  const optBlock  = document.getElementById('options-block');
+  const calcBlock = document.getElementById('calc-block');
+
+  if (!isCalc) {
+    optBlock.style.display  = 'flex';
+    calcBlock.style.display = 'none';
+    renderOptions(q);
+  } else {
+    optBlock.style.display  = 'none';
+    calcBlock.style.display = 'block';
+    const ci = document.getElementById('calc-input');
+    ci.value = '';
+    // Prevent cursor jumping: use selection preservation
+    ci.addEventListener('input', ensureInt);
+  }
+
+  // Reset next button
+  const btn = document.getElementById('btn-next');
+  btn.classList.remove('active');
+  btn.disabled = isCalc ? false : true;
+
+  // If calc, enable next always (can submit blank = wrong)
+  if (isCalc) {
+    btn.classList.add('active');
+    document.getElementById('calc-input').addEventListener('input', () => {
+      btn.classList.add('active');
+    });
+  }
+
+  startTimer();
+
+  // Card fade
+  const card = document.getElementById('q-card');
+  card.classList.remove('fade-in');
+  void card.offsetWidth;
+  card.classList.add('fade-in');
+}
+
+function ensureInt(e) {
+  const el = e.target;
+  const pos = el.selectionStart;
+  const val = el.value.replace(/[^0-9\-]/g, '');
+  if (el.value !== val) {
+    el.value = val;
+    // Restore cursor position without jumping
+    const newPos = Math.min(pos, val.length);
+    requestAnimationFrame(() => {
+      el.setSelectionRange(newPos, newPos);
+    });
+  }
+}
+
+let selectedOption = null;
+
+function renderOptions(q) {
+  const block = document.getElementById('options-block');
+  block.innerHTML = '';
+  selectedOption = null;
+  const letters = ['A', 'B', 'C', 'D'];
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    div.addEventListener('click', () => selectOption(i, div));
+    block.appendChild(div);
+  });
+}
+
+function selectOption(idx, el) {
+  selectedOption = idx;
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  const btn = document.getElementById('btn-next');
+  btn.classList.add('active');
+  btn.disabled = false;
+}
+
+// ── Timer ─────────────────────────────────────────
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timeLeft = 90;
+  updateTimerUI();
+
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      recordAnswer(true); // auto-advance
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const t = state.timeLeft;
+  const m = Math.floor(t / 60);
+  const s = t % 60;
+  const display = document.getElementById('timer-display');
+  const fill    = document.getElementById('timer-fill');
+  const pct     = (t / 90) * 100;
+
+  display.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  fill.style.width    = pct + '%';
+
+  const warn = t <= 20;
+  display.classList.toggle('warn', warn);
+  fill.classList.toggle('warn', warn);
+}
+
+// ── Next Button ───────────────────────────────────
+document.getElementById('btn-next').addEventListener('click', () => {
+  clearInterval(state.timerInterval);
+  recordAnswer(false);
+});
+
+function recordAnswer(auto) {
+  const qs = QUESTIONS[state.variant];
+  const q  = qs[state.qIndex];
+
+  let correct = false;
+  if (q.type === 'theory') {
+    correct = (selectedOption === q.answer);
+  } else {
+    const val = parseInt(document.getElementById('calc-input').value);
+    correct = (!isNaN(val) && val === q.answer);
+  }
+
+  state.answers.push({ q: state.qIndex, correct });
+  if (correct) state.score++;
+
+  state.qIndex++;
+  if (state.qIndex >= qs.length) {
+    finishTest();
+  } else {
+    loadQuestion();
+  }
+}
+
+// ── Finish ────────────────────────────────────────
+function finishTest() {
+  if (state.finished) return;
+  state.finished = true;
+  clearInterval(state.timerInterval);
+
+  document.getElementById('screen-q').style.display      = 'none';
+  document.getElementById('screen-result').style.display = 'flex';
+
+  const dt = new Date();
+  const dtStr = dt.toLocaleString('ru-RU');
+
+  document.getElementById('res-score').textContent   = state.score;
+  document.getElementById('res-name').textContent    = state.name;
+  document.getElementById('res-class').textContent   = state.cls;
+  document.getElementById('res-variant').textContent = `Вариант ${state.variant}`;
+  document.getElementById('res-pts').textContent     = `${state.score} из 10`;
+  document.getElementById('res-attempt').textContent = state.anticheat ? '⚠ Досрочно (выход с вкладки)' : 'Завершена';
+  document.getElementById('res-dt').textContent      = dtStr;
+
+  if (state.anticheat) {
+    document.getElementById('anticheat-result-msg').style.display = 'block';
+  }
+
+  sendResult(dtStr);
+}
+
+async function sendResult(dtStr) {
+  const payload = {
+    name:     state.name,
+    cls:      state.cls,
+    variant:  state.variant,
+    score:    state.score,
+    attempt:  state.anticheat ? 'Досрочно (выход с вкладки)' : 'Завершена',
+    datetime: dtStr
+  };
+
+  const statusEl = document.getElementById('send-status');
+  try {
+    const resp = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    statusEl.className = 'sent-ok';
+    statusEl.textContent = '✓ Результаты успешно отправлены учителю';
+  } catch (e) {
+    statusEl.className = 'sent-ok';
+    statusEl.style.color = '#ffcc00';
+    statusEl.textContent = '⚠ Ошибка отправки. Сообщите учителю вручную.';
+  }
+}
+</script>
+</body>
+</html>
